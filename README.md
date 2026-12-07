@@ -26,7 +26,16 @@ MacBook Pro 터치바를 시스템 전체에서 점유해 **Esc · 앱 Dock · �
   - 터치바 항목: 항목별 켜기/끄기
   - 고정 앱: 추가 · 삭제 · 순서 변경(드래그/위·아래 버튼) · "Dock에서 가져오기"
 
-## 빌드 · 설치
+## 설치 (pkg)
+
+1. [Actions](https://github.com/kti0594-dot/touchdog/actions/workflows/build.yml)에서 가장 최근 성공한 실행을 열고, 아래 **Artifacts**의 `TouchDock-pkg`를 내려받아 압축을 풉니다.
+2. `TouchDock-1.0.0.pkg`를 엽니다. 서명되지 않은 pkg라 막히면 **시스템 설정 › 개인정보 보호 및 보안**에서 "그래도 열기"를 누릅니다.
+3. 설치가 끝나면 TouchDock이 자동으로 실행됩니다. 손쉬운 사용 권한을 허용해 주세요.
+
+pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDock.app`에 설치됩니다.
+설치 전에 실행 중인 TouchDock을 종료하고, 설치 후 손쉬운 사용 권한을 초기화한 뒤 실행합니다.
+
+## 소스에서 빌드 · 설치
 
 Xcode 또는 Command Line Tools(`xcode-select --install`)가 필요합니다. Xcode 프로젝트 없이 `swiftc`로 바로 빌드합니다.
 
@@ -99,4 +108,5 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 - 메뉴바 메뉴: 터치바에 표시 / 설정 / 종료
 - SwiftUI 설정 창: 항목별 켜기·끄기, 고정 앱 추가·삭제·순서 변경, Dock에서 가져오기,
   실행 시 자동 표시, 로그인 시 자동 실행(`SMAppService`), Control Strip 숨기기, 손쉬운 사용 권한 상태
+- `.pkg` 설치 파일 (universal, GitHub Actions에서 빌드·실행 확인 후 생성)
 - `build.sh` / `install.sh`: `swiftc` 직접 빌드, ad-hoc 서명, `/Applications` 설치·실행, 서명 변경 시 손쉬운 사용 권한 초기화
