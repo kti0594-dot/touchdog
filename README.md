@@ -75,7 +75,7 @@ pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDog.app`
 | 이름 | 내용 |
 | --- | --- |
 | `UPDATES_TOKEN` | `touchdog-updates`에 Contents 읽기·쓰기 권한이 있는 fine-grained 토큰 (Release 생성용) |
-| `SIGNING_P12` | 코드 서명용 자체 서명 인증서(.p12)의 base64 |
+| `SIGNING_P12` | 코드 서명용 자체 서명 인증서(.p12)의 base64 — Mac에서 `./Scripts/make_signing_cert.sh`로 생성 |
 | `SIGNING_P12_PASSWORD` | 위 .p12 암호 |
 
 ## 소스에서 빌드 · 설치
