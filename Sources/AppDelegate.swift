@@ -50,13 +50,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
-            if let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "TouchDock") {
+            if let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "TouchDog") {
                 image.isTemplate = true
                 button.image = image
             } else {
                 button.title = "TD"
             }
-            button.toolTip = "TouchDock"
+            button.toolTip = "TouchDog"
         }
 
         let menu = NSMenu()
@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let quit = NSMenuItem(title: "TouchDock 종료", action: #selector(quit), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "TouchDog 종료", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
 
@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settingsWindow == nil {
             let host = NSHostingController(rootView: SettingsView(settings: Settings.shared))
             let window = NSWindow(contentViewController: host)
-            window.title = "TouchDock 설정"
+            window.title = "TouchDog 설정"
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
             window.center()

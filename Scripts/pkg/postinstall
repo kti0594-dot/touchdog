@@ -1,7 +1,15 @@
 #!/bin/bash
-# 설치 후: 손쉬운 사용 권한 초기화(서명이 바뀌면 기존 허용이 무효가 되므로) 후 로그인 사용자로 실행
-APP="/Applications/TouchDock.app"
-BUNDLE_ID="com.touchdock.TouchDock"
+# 설치 후: 이전 이름(TouchDock) 앱 제거, 손쉬운 사용 권한 초기화(서명이 바뀌면 기존 허용이 무효가 되므로),
+# 로그인 사용자로 실행
+APP="/Applications/TouchDog.app"
+BUNDLE_ID="com.touchdog.TouchDog"
+OLD_APP="/Applications/TouchDock.app"
+OLD_BUNDLE_ID="com.touchdock.TouchDock"
+
+if [ -d "$OLD_APP" ]; then
+    rm -rf "$OLD_APP"
+    tccutil reset Accessibility "$OLD_BUNDLE_ID" >/dev/null 2>&1 || true
+fi
 
 tccutil reset Accessibility "$BUNDLE_ID" >/dev/null 2>&1 || true
 

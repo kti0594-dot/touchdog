@@ -61,7 +61,7 @@ struct GeneralTab: View {
 
             Section("터치바") {
                 Toggle("Control Strip 숨기기 (전체 너비 사용)", isOn: $settings.hideControlStrip)
-                Text("✕ 로 닫은 뒤에는 Control Strip의 TouchDock 아이콘을 눌러 다시 열 수 있습니다.")
+                Text("✕ 로 닫은 뒤에는 Control Strip의 TouchDog 아이콘을 눌러 다시 열 수 있습니다.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }

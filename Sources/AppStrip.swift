@@ -1,8 +1,8 @@
 import AppKit
 
 extension NSUserInterfaceItemIdentifier {
-    static let appTile = NSUserInterfaceItemIdentifier("TouchDock.appTile")
-    static let separatorTile = NSUserInterfaceItemIdentifier("TouchDock.separatorTile")
+    static let appTile = NSUserInterfaceItemIdentifier("TouchDog.appTile")
+    static let separatorTile = NSUserInterfaceItemIdentifier("TouchDog.separatorTile")
 }
 
 /// 앱 아이콘 한 칸: 아이콘 + 실행 중 점 + 앞에 있는 앱 배경 하이라이트

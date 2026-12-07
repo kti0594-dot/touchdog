@@ -4,7 +4,7 @@ import Combine
 @MainActor
 final class Settings: ObservableObject {
     static let shared = Settings()
-    static let didChange = Notification.Name("TouchDock.SettingsDidChange")
+    static let didChange = Notification.Name("TouchDog.SettingsDidChange")
 
     private let defaults = UserDefaults.standard
 
@@ -30,6 +30,7 @@ final class Settings: ObservableObject {
     @Published var pinnedApps: [String] = [] { didSet { store(pinnedApps, "pinnedApps") } }
 
     private init() {
+        Self.migrateFromTouchDock(defaults)
         defaults.register(defaults: [
             "showEsc": true,
             "showPinnedApps": true,
@@ -81,6 +82,20 @@ final class Settings: ObservableObject {
             list.append(path)
         }
         pinnedApps = list
+    }
+
+    /// 이전 이름(TouchDock, com.touchdock.TouchDock)의 설정을 한 번만 가져온다.
+    private static func migrateFromTouchDock(_ defaults: UserDefaults) {
+        let flag = "migratedFromTouchDock"
+        guard !defaults.bool(forKey: flag) else { return }
+        defaults.set(true, forKey: flag)
+        guard let old = defaults.persistentDomain(forName: "com.touchdock.TouchDock") else { return }
+        let keys = ["showEsc", "showPinnedApps", "showDock", "showRunningApps", "showBrightness",
+                    "showVolume", "showMedia", "showScreenshot", "showMissionControl", "showLock",
+                    "showClock", "clock24Hour", "autoPresent", "hideControlStrip", "pinnedApps"]
+        for key in keys where defaults.object(forKey: key) == nil {
+            if let value = old[key] { defaults.set(value, forKey: key) }
+        }
     }
 
     private func store(_ value: Any, _ key: String) {

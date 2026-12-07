@@ -1,14 +1,14 @@
 import AppKit
 
 extension NSTouchBarItem.Identifier {
-    static let tdEsc = NSTouchBarItem.Identifier("com.touchdock.TouchDock.esc")
-    static let tdApps = NSTouchBarItem.Identifier("com.touchdock.TouchDock.apps")
-    static let tdBrightness = NSTouchBarItem.Identifier("com.touchdock.TouchDock.brightness")
-    static let tdVolume = NSTouchBarItem.Identifier("com.touchdock.TouchDock.volume")
-    static let tdMedia = NSTouchBarItem.Identifier("com.touchdock.TouchDock.media")
-    static let tdUtilities = NSTouchBarItem.Identifier("com.touchdock.TouchDock.utilities")
-    static let tdClock = NSTouchBarItem.Identifier("com.touchdock.TouchDock.clock")
-    static let tdTray = NSTouchBarItem.Identifier("com.touchdock.TouchDock.tray")
+    static let tdEsc = NSTouchBarItem.Identifier("com.touchdog.TouchDog.esc")
+    static let tdApps = NSTouchBarItem.Identifier("com.touchdog.TouchDog.apps")
+    static let tdBrightness = NSTouchBarItem.Identifier("com.touchdog.TouchDog.brightness")
+    static let tdVolume = NSTouchBarItem.Identifier("com.touchdog.TouchDog.volume")
+    static let tdMedia = NSTouchBarItem.Identifier("com.touchdog.TouchDog.media")
+    static let tdUtilities = NSTouchBarItem.Identifier("com.touchdog.TouchDog.utilities")
+    static let tdClock = NSTouchBarItem.Identifier("com.touchdog.TouchDog.clock")
+    static let tdTray = NSTouchBarItem.Identifier("com.touchdog.TouchDog.tray")
 }
 
 /// 시스템 전체 터치바(system modal)와 Control Strip 아이콘을 관리한다.
@@ -33,7 +33,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
 
     func setup() {
         let tray = NSCustomTouchBarItem(identifier: .tdTray)
-        let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "TouchDock")
+        let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "TouchDog")
             ?? NSApp.applicationIconImage ?? NSImage()
         tray.view = NSButton(image: image, target: self, action: #selector(trayTapped))
         trayItem = tray

@@ -1,4 +1,4 @@
-# TouchDock
+# TouchDog
 
 MacBook Pro 터치바를 시스템 전체에서 점유해 **Esc · 앱 Dock · 시스템 컨트롤 · 시계**를 보여 주는 메뉴바 앱입니다.
 (Pock, MTMR, BetterTouchTool 계열) — macOS 13 이상, 터치바가 있는 Mac 전용.
@@ -19,7 +19,7 @@ MacBook Pro 터치바를 시스템 전체에서 점유해 **Esc · 앱 Dock · �
   - 같은 앱은 한 번만 표시 (고정 앱 > Dock > 실행 중 순)
 - **오른쪽**: 밝기 −/+, 음소거·볼륨 −/+, 이전·재생/정지·다음 (NX 시스템 정의 이벤트, subtype 8),
   선택 항목으로 스크린샷 · Mission Control · 화면 잠금, 시계(12/24시간)
-- **Control Strip 아이콘**: ✕로 터치바를 닫은 뒤 Control Strip의 TouchDock 아이콘을 누르면 다시 열림
+- **Control Strip 아이콘**: ✕로 터치바를 닫은 뒤 Control Strip의 TouchDog 아이콘을 누르면 다시 열림
 - **메뉴바 메뉴**: 터치바에 표시 / 설정… / 종료
 - **설정 창 (SwiftUI)**
   - 일반: 실행 시 자동 표시, 로그인 시 자동 실행(`SMAppService`), Control Strip 숨기기, 손쉬운 사용 권한 상태
@@ -28,12 +28,12 @@ MacBook Pro 터치바를 시스템 전체에서 점유해 **Esc · 앱 Dock · �
 
 ## 설치 (pkg)
 
-1. [Actions](https://github.com/kti0594-dot/touchdog/actions/workflows/build.yml)에서 가장 최근 성공한 실행을 열고, 아래 **Artifacts**의 `TouchDock-pkg`를 내려받아 압축을 풉니다.
-2. `TouchDock-1.0.0.pkg`를 엽니다. 서명되지 않은 pkg라 막히면 **시스템 설정 › 개인정보 보호 및 보안**에서 "그래도 열기"를 누릅니다.
-3. 설치가 끝나면 TouchDock이 자동으로 실행됩니다. 손쉬운 사용 권한을 허용해 주세요.
+1. [Actions](https://github.com/kti0594-dot/touchdog/actions/workflows/build.yml)에서 가장 최근 성공한 실행을 열고, 아래 **Artifacts**의 `TouchDog-pkg`를 내려받아 압축을 풉니다.
+2. `TouchDog-<버전>.pkg`를 엽니다. 서명되지 않은 pkg라 막히면 **시스템 설정 › 개인정보 보호 및 보안**에서 "그래도 열기"를 누릅니다.
+3. 설치가 끝나면 TouchDog이 자동으로 실행됩니다. 손쉬운 사용 권한을 허용해 주세요.
 
-pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDock.app`에 설치됩니다.
-설치 전에 실행 중인 TouchDock을 종료하고, 설치 후 손쉬운 사용 권한을 초기화한 뒤 실행합니다.
+pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDog.app`에 설치됩니다.
+설치 전에 실행 중인 TouchDog을 종료하고, 설치 후 손쉬운 사용 권한을 초기화한 뒤 실행합니다.
 
 ## 소스에서 빌드 · 설치
 
@@ -43,7 +43,7 @@ Xcode 또는 Command Line Tools(`xcode-select --install`)가 필요합니다. Xc
 ./install.sh
 ```
 
-`build/TouchDock.app`을 빌드하고 → 실행 중인 TouchDock을 종료하고 → `/Applications/TouchDock.app`에 복사한 뒤 → 실행합니다.
+`build/TouchDog.app`을 빌드하고 → 실행 중인 TouchDog을 종료하고 → `/Applications/TouchDog.app`에 복사한 뒤 → 실행합니다.
 빌드만 하려면:
 
 ```bash
@@ -56,7 +56,7 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 처음 실행할 때 요청 창이 뜨며, 설정 창 › 일반에서 상태를 볼 수 있습니다.
 
 > 이 앱은 ad-hoc 서명이라 다시 빌드하면 코드 해시가 바뀌어 기존 허용이 무효가 됩니다.
-> `install.sh`는 해시가 바뀐 경우 `tccutil reset Accessibility com.touchdock.TouchDock`으로 오래된 항목을 지우므로,
+> `install.sh`는 해시가 바뀐 경우 `tccutil reset Accessibility com.touchdog.TouchDog`으로 오래된 항목을 지우므로,
 > 재설치 후에는 한 번 더 허용해 주세요.
 
 ## 구조
@@ -95,9 +95,18 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 
 ## 변경 이력
 
+### 1.1.0 — 2026-12-07
+
+- 앱 이름을 **TouchDock → TouchDog**으로 변경
+  - 번들 ID `com.touchdock.TouchDock` → `com.touchdog.TouchDog`, 앱 경로 `/Applications/TouchDog.app`
+  - 처음 실행할 때 TouchDock의 설정(항목 켜기·끄기, 고정 앱 등)을 자동으로 가져옴
+  - pkg 설치 시 이전 `/Applications/TouchDock.app`을 종료·삭제하고 그 손쉬운 사용 권한 항목을 정리
+- 손쉬운 사용 권한은 번들 ID가 바뀌어 한 번 다시 허용해야 함
+- 로그인 시 자동 실행을 쓰고 있었다면 설정 창에서 다시 켜야 함
+
 ### 1.0.0 — 2026-12-07
 
-첫 릴리스.
+첫 릴리스 (당시 이름 TouchDock).
 
 - 메뉴바 전용(`LSUIElement`) 앱, macOS 13 이상
 - 시스템 전체 터치바 점유 (비공개 API를 `dlopen`/`dlsym`·objc 런타임으로 호출), ✕ 닫기 버튼

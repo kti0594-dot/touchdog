@@ -1,9 +1,9 @@
 #!/bin/bash
-# TouchDock 빌드: build/TouchDock.app 생성 (Xcode 또는 Command Line Tools 필요)
+# TouchDog 빌드: build/TouchDog.app 생성 (Xcode 또는 Command Line Tools 필요)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP=TouchDock
+APP=TouchDog
 BUILD=build
 BUNDLE="$BUILD/$APP.app"
 # ARCHS="x86_64 arm64" 로 유니버설 빌드 가능 (기본: 현재 Mac 아키텍처)

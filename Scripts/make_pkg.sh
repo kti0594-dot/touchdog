@@ -1,9 +1,9 @@
 #!/bin/bash
-# build/TouchDock.app → build/TouchDock-<버전>.pkg (/Applications 에 설치)
+# build/TouchDog.app → build/TouchDog-<버전>.pkg (/Applications 에 설치)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP=TouchDock
+APP=TouchDog
 BUNDLE="build/$APP.app"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
 [ -d "$BUNDLE" ] || { echo "먼저 ./build.sh 를 실행하세요"; exit 1; }
@@ -13,7 +13,7 @@ rm -rf "$ROOT"
 mkdir -p "$ROOT/Applications"
 cp -R "$BUNDLE" "$ROOT/Applications/"
 
-# 다른 위치에 있는 TouchDock.app 으로 설치가 옮겨지지 않도록 relocatable 끔
+# 다른 위치에 있는 TouchDog.app 으로 설치가 옮겨지지 않도록 relocatable 끔
 pkgbuild --analyze --root "$ROOT" build/component.plist
 plutil -replace 0.BundleIsRelocatable -bool NO build/component.plist
 
@@ -22,14 +22,14 @@ pkgbuild \
     --root "$ROOT" \
     --component-plist build/component.plist \
     --scripts Scripts/pkg \
-    --identifier com.touchdock.TouchDock.pkg \
+    --identifier com.touchdog.TouchDog.pkg \
     --version "$VERSION" \
     --install-location / \
     "build/$APP-component.pkg"
 
 productbuild \
     --package "build/$APP-component.pkg" \
-    --identifier com.touchdock.TouchDock.installer \
+    --identifier com.touchdog.TouchDog.installer \
     --version "$VERSION" \
     "build/$APP-$VERSION.pkg"
 

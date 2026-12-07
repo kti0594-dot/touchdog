@@ -21,7 +21,7 @@ jobs:
 
       - name: Smoke test (실행 후 3초간 죽지 않는지)
         run: |
-          ./build/TouchDock.app/Contents/MacOS/TouchDock &
+          ./build/TouchDog.app/Contents/MacOS/TouchDog &
           PID=$!
           sleep 3
           if kill -0 $PID 2>/dev/null; then echo "실행 유지 OK"; kill $PID; else wait $PID; echo "실행 직후 종료됨 (exit $?)"; exit 1; fi
@@ -31,6 +31,6 @@ jobs:
 
       - uses: actions/upload-artifact@v5
         with:
-          name: TouchDock-pkg
+          name: TouchDog-pkg
           path: build/*.pkg
           if-no-files-found: error

@@ -15,7 +15,7 @@ enum SystemTouchBar {
 
     static func setControlStripPresence(_ identifier: NSTouchBarItem.Identifier, _ present: Bool) {
         guard let h = dfrHandle, let sym = dlsym(h, "DFRElementSetControlStripPresenceForIdentifier") else {
-            NSLog("TouchDock: DFRElementSetControlStripPresenceForIdentifier 없음")
+            NSLog("TouchDog: DFRElementSetControlStripPresenceForIdentifier 없음")
             return
         }
         unsafeBitCast(sym, to: PresenceFn.self)(identifier.rawValue as CFString, present)
@@ -59,7 +59,7 @@ enum SystemTouchBar {
                 return true
             }
         }
-        NSLog("TouchDock: system modal touch bar API 를 찾을 수 없음")
+        NSLog("TouchDog: system modal touch bar API 를 찾을 수 없음")
         return false
     }
 

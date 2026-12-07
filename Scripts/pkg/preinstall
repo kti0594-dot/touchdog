@@ -1,8 +1,10 @@
 #!/bin/bash
-# 설치 전: 실행 중인 TouchDock 종료
-pkill -x TouchDock 2>/dev/null || true
+# 설치 전: 실행 중인 TouchDog(및 이전 이름 TouchDock) 종료
+for NAME in TouchDog TouchDock; do
+    pkill -x "$NAME" 2>/dev/null || true
+done
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-    pgrep -x TouchDock >/dev/null || break
+    pgrep -x TouchDog >/dev/null || pgrep -x TouchDock >/dev/null || break
     sleep 0.3
 done
 exit 0

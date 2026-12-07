@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP=TouchDock
-BUNDLE_ID=com.touchdock.TouchDock
+APP=TouchDog
+BUNDLE_ID=com.touchdog.TouchDog
 DEST="/Applications/$APP.app"
 
 ./build.sh
@@ -21,6 +21,14 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     pgrep -x "$APP" >/dev/null || break
     sleep 0.3
 done
+
+# 이전 이름(TouchDock) 앱 정리
+if [ -d "/Applications/TouchDock.app" ]; then
+    echo "==> 이전 TouchDock.app 제거"
+    pkill -x TouchDock 2>/dev/null || true
+    rm -rf "/Applications/TouchDock.app"
+    tccutil reset Accessibility com.touchdock.TouchDock || true
+fi
 
 echo "==> $DEST 에 설치"
 rm -rf "$DEST"
