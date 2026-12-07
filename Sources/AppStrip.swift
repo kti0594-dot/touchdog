@@ -183,9 +183,12 @@ final class AppStripController: NSObject, NSScrubberDataSource, NSScrubberFlowLa
 
     // MARK: NSScrubberFlowLayoutDelegate
 
-    func scrubber(_ scrubber: NSScrubber, layout: NSScrubberFlowLayout, sizeForItemAt itemIndex: Int) -> NSSize {
-        guard entries.indices.contains(itemIndex) else { return NSSize(width: Self.tileWidth, height: 30) }
-        return size(of: entries[itemIndex])
+    nonisolated func scrubber(_ scrubber: NSScrubber, layout: NSScrubberFlowLayout, sizeForItemAt itemIndex: Int) -> NSSize {
+        // 레이아웃 콜백은 항상 메인 스레드에서 온다
+        MainActor.assumeIsolated {
+            guard entries.indices.contains(itemIndex) else { return NSSize(width: Self.tileWidth, height: 30) }
+            return size(of: entries[itemIndex])
+        }
     }
 
     // MARK: NSScrubberDelegate
