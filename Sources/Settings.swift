@@ -26,6 +26,7 @@ final class Settings: ObservableObject {
     // 일반
     @Published var autoPresent: Bool = false { didSet { store(autoPresent, "autoPresent") } }
     @Published var hideControlStrip: Bool = false { didSet { store(hideControlStrip, "hideControlStrip") } }
+    @Published var autoCheckUpdates: Bool = false { didSet { store(autoCheckUpdates, "autoCheckUpdates") } }
     // 고정 앱 (.app 경로)
     @Published var pinnedApps: [String] = [] { didSet { store(pinnedApps, "pinnedApps") } }
 
@@ -46,6 +47,7 @@ final class Settings: ObservableObject {
             "clock24Hour": true,
             "autoPresent": true,
             "hideControlStrip": true,
+            "autoCheckUpdates": true,
             "pinnedApps": [String](),
         ])
         showEsc = defaults.bool(forKey: "showEsc")
@@ -62,6 +64,7 @@ final class Settings: ObservableObject {
         clock24Hour = defaults.bool(forKey: "clock24Hour")
         autoPresent = defaults.bool(forKey: "autoPresent")
         hideControlStrip = defaults.bool(forKey: "hideControlStrip")
+        autoCheckUpdates = defaults.bool(forKey: "autoCheckUpdates")
         pinnedApps = defaults.stringArray(forKey: "pinnedApps") ?? []
     }
 

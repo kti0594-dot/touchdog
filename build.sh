@@ -44,8 +44,11 @@ if [ -f "$BUILD/AppIcon.icns" ]; then
     cp "$BUILD/AppIcon.icns" "$BUNDLE/Contents/Resources/AppIcon.icns"
 fi
 
-echo "==> 서명 (ad-hoc)"
-codesign --force --sign - --timestamp=none "$BUNDLE"
+# SIGN_IDENTITY 를 주면 그 인증서로 서명 (CI: 고정 자체 서명 인증서 → 업데이트해도 손쉬운 사용 권한 유지)
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+echo "==> 서명 (${SIGN_IDENTITY})"
+codesign --force --sign "$SIGN_IDENTITY" --timestamp=none "$BUNDLE"
+codesign -d -r- "$BUNDLE" 2>&1 | grep designated || true
 codesign --verify --verbose "$BUNDLE"
 
 echo "==> 완료: $BUNDLE"

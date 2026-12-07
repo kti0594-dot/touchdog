@@ -29,6 +29,7 @@ struct GeneralTab: View {
     @State private var loginStatus: SMAppService.Status = SMAppService.mainApp.status
     @State private var loginError: String?
     @State private var axTrusted: Bool = Accessibility.isTrusted
+    @ObservedObject private var updater = Updater.shared
     private let poll = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var version: String {
@@ -64,6 +65,26 @@ struct GeneralTab: View {
                 Text("✕ 로 닫은 뒤에는 Control Strip의 TouchDog 아이콘을 눌러 다시 열 수 있습니다.")
                     .font(.caption)
                     .foregroundColor(.secondary)
+            }
+
+            Section("업데이트") {
+                Toggle("자동으로 업데이트 확인 (하루 한 번)", isOn: $settings.autoCheckUpdates)
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(updater.status.isEmpty ? "현재 버전 \(updater.currentVersion)" : updater.status)
+                        if let last = updater.lastCheck {
+                            Text("마지막 확인: \(last.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    Spacer()
+                    if updater.isBusy { ProgressView().controlSize(.small) }
+                    Button("지금 확인") { updater.checkForUpdates(userInitiated: true) }
+                        .disabled(updater.isBusy)
+                }
+                Link("릴리스 페이지 열기", destination: Updater.releasesPage)
+                    .font(.caption)
             }
 
             Section("손쉬운 사용 권한") {

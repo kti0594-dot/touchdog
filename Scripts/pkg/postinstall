@@ -1,17 +1,27 @@
 #!/bin/bash
-# 설치 후: 이전 이름(TouchDock) 앱 제거, 손쉬운 사용 권한 초기화(서명이 바뀌면 기존 허용이 무효가 되므로),
-# 로그인 사용자로 실행
+# 설치 후: 이전 이름(TouchDock) 앱 제거, 필요할 때만 손쉬운 사용 권한 초기화, 로그인 사용자로 실행
 APP="/Applications/TouchDog.app"
 BUNDLE_ID="com.touchdog.TouchDog"
 OLD_APP="/Applications/TouchDock.app"
 OLD_BUNDLE_ID="com.touchdock.TouchDock"
+STATE_DIR="/Library/Application Support/TouchDog"
+MARK="$STATE_DIR/tcc-reset-for-signing-cert"
 
 if [ -d "$OLD_APP" ]; then
     rm -rf "$OLD_APP"
     tccutil reset Accessibility "$OLD_BUNDLE_ID" >/dev/null 2>&1 || true
 fi
 
-tccutil reset Accessibility "$BUNDLE_ID" >/dev/null 2>&1 || true
+# ad-hoc 서명(빌드마다 코드 해시가 바뀜)이면 매번, 고정 인증서 서명이면 처음 한 번만 초기화.
+# 기존 허용 항목이 새 서명과 맞지 않으면 "켜져 있는데 동작 안 함" 상태가 되기 때문.
+REQ="$(codesign -d -r- "$APP" 2>&1 || true)"
+if echo "$REQ" | grep -q 'cdhash'; then
+    tccutil reset Accessibility "$BUNDLE_ID" >/dev/null 2>&1 || true
+elif [ ! -f "$MARK" ]; then
+    tccutil reset Accessibility "$BUNDLE_ID" >/dev/null 2>&1 || true
+    mkdir -p "$STATE_DIR"
+    touch "$MARK"
+fi
 
 USER_NAME="$(stat -f%Su /dev/console 2>/dev/null || true)"
 if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ] && [ -d "$APP" ]; then

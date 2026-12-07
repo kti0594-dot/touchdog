@@ -28,12 +28,55 @@ MacBook Pro 터치바를 시스템 전체에서 점유해 **Esc · 앱 Dock · �
 
 ## 설치 (pkg)
 
-1. [Actions](https://github.com/kti0594-dot/touchdog/actions/workflows/build.yml)에서 가장 최근 성공한 실행을 열고, 아래 **Artifacts**의 `TouchDog-pkg`를 내려받아 압축을 풉니다.
+1. [배포 저장소 Releases](https://github.com/kti0594-dot/touchdog-updates/releases/latest)에서 `TouchDog-<버전>.pkg`를 내려받습니다.
+   (릴리스 전 빌드는 [Actions](https://github.com/kti0594-dot/touchdog/actions/workflows/build.yml) › 실행 › **Artifacts**의 `TouchDog-pkg`)
 2. `TouchDog-<버전>.pkg`를 엽니다. 서명되지 않은 pkg라 막히면 **시스템 설정 › 개인정보 보호 및 보안**에서 "그래도 열기"를 누릅니다.
 3. 설치가 끝나면 TouchDog이 자동으로 실행됩니다. 손쉬운 사용 권한을 허용해 주세요.
 
 pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDog.app`에 설치됩니다.
 설치 전에 실행 중인 TouchDog을 종료하고, 설치 후 손쉬운 사용 권한을 초기화한 뒤 실행합니다.
+
+## 자동 업데이트
+
+- 실행 15초 뒤, 그 뒤로 하루 한 번 `https://github.com/kti0594-dot/touchdog-updates/releases/latest/download/latest.json`을 확인합니다.
+  (설정 › 일반 › 업데이트에서 끄기 가능, 메뉴바 › "업데이트 확인…"으로 바로 확인)
+- 새 버전이 있으면 알림: **설치 / 나중에 / 이 버전 건너뛰기**
+- 설치를 누르면 pkg를 내려받아 `latest.json`의 **SHA-256**과 비교하고, 맞을 때만 관리자 암호를 받아 `installer`로 설치합니다.
+  pkg가 기존 TouchDog을 종료하고 설치한 뒤 다시 실행합니다. 설치 로그: `~/Library/Logs/TouchDog-update.log`
+- CI에 고정 자체 서명 인증서(`SIGNING_P12`)가 있으면 버전이 바뀌어도 서명 요구사항이 같아 **손쉬운 사용 권한이 유지**됩니다.
+  (인증서로 서명된 버전을 처음 설치할 때 한 번만 다시 허용)
+
+`latest.json` 형식:
+
+```json
+{
+  "version": "1.2.0",
+  "pkg_url": "https://github.com/kti0594-dot/touchdog-updates/releases/download/v1.2.0/TouchDog-1.2.0.pkg",
+  "sha256": "…",
+  "minimum_system_version": "13.0",
+  "notes": "README의 해당 버전 변경 이력"
+}
+```
+
+## 배포 (릴리스) 절차
+
+저장소 구성: `touchdog`(비공개, 소스·CI) → `touchdog-updates`(공개, Releases만).
+
+1. `Resources/Info.plist`의 `CFBundleShortVersionString`(과 `CFBundleVersion`)을 올리고, README 변경 이력에 `### <버전>` 항목을 씁니다.
+2. 커밋·push 후 태그를 push 합니다.
+   ```bash
+   git tag v1.2.0 && git push origin v1.2.0
+   ```
+3. GitHub Actions가 빌드 → 실행 확인 → pkg → `latest.json` 생성 → `touchdog-updates`에 Release `v1.2.0`을 만듭니다.
+   태그와 Info.plist 버전이 다르거나 변경 이력이 없으면 실패합니다.
+
+필요한 저장소 시크릿 (`touchdog` › Settings › Secrets and variables › Actions):
+
+| 이름 | 내용 |
+| --- | --- |
+| `UPDATES_TOKEN` | `touchdog-updates`에 Contents 읽기·쓰기 권한이 있는 fine-grained 토큰 (Release 생성용) |
+| `SIGNING_P12` | 코드 서명용 자체 서명 인증서(.p12)의 base64 |
+| `SIGNING_P12_PASSWORD` | 위 .p12 암호 |
 
 ## 소스에서 빌드 · 설치
 
@@ -69,10 +112,13 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 | `Sources/AppCatalog.swift` | 고정 앱/Dock/실행 중 앱 목록 계산, 아이콘 캐시, 앱 실행 |
 | `Sources/PrivateAPI.swift` | 비공개 API (`dlopen`/`dlsym`, objc 런타임) |
 | `Sources/SystemKeys.swift` | Esc 키 / NX 시스템 정의 이벤트, 손쉬운 사용 권한 |
+| `Sources/Updater.swift` | 자동 업데이트 (확인·다운로드·검증·설치) |
 | `Sources/Settings.swift` | `UserDefaults` 기반 설정 |
 | `Sources/SettingsView.swift` | SwiftUI 설정 창 |
 | `Resources/Info.plist` | `LSUIElement`, 최소 macOS 13.0, 버전 |
 | `Scripts/make_icon.*` | 앱 아이콘(icns) 생성 |
+| `Scripts/make_pkg.sh`, `Scripts/pkg/` | pkg 생성, 설치 전·후 스크립트 |
+| `Scripts/make_manifest.sh` | 릴리스용 `latest.json`·릴리스 노트 생성 |
 
 ### 사용하는 비공개 API
 
@@ -94,6 +140,16 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 - ✕로 닫힌 사실은 앱이 알 수 없어, 메뉴의 "터치바에 표시" 체크가 잠시 실제와 다를 수 있습니다 (메뉴를 한 번 누르면 맞춰짐).
 
 ## 변경 이력
+
+### 1.2.0 — 2026-12-07
+
+- **자동 업데이트**
+  - 실행 시와 하루 한 번 공개 배포 저장소(`touchdog-updates`)의 `latest.json` 확인, 메뉴바 "업데이트 확인…"
+  - 알림에서 설치 / 나중에 / 이 버전 건너뛰기, 설정 창에 자동 확인 켜기·끄기·상태·지금 확인
+  - pkg 다운로드 → SHA-256 검증 → 관리자 암호로 설치 → 자동 재실행
+- 배포: `v*` 태그를 push 하면 CI가 `touchdog-updates`에 Release(pkg + latest.json)를 올림
+- 고정 자체 서명 인증서로 서명할 수 있게 함 → 업데이트 후에도 손쉬운 사용 권한 유지
+  (pkg는 ad-hoc 서명일 때만 매번, 인증서 서명이면 처음 한 번만 권한을 초기화)
 
 ### 1.1.0 — 2026-12-07
 

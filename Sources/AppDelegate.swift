@@ -30,6 +30,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Settings.shared.autoPresent {
             perform(#selector(presentAtLaunch), with: nil, afterDelay: 0.5)
         }
+        Updater.shared.start()
+    }
+
+    @objc private func checkForUpdates() {
+        Updater.shared.checkForUpdates(userInitiated: true)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -70,6 +75,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let settings = NSMenuItem(title: "설정…", action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
+
+        let update = NSMenuItem(title: "업데이트 확인…", action: #selector(checkForUpdates), keyEquivalent: "")
+        update.target = self
+        menu.addItem(update)
 
         menu.addItem(.separator())
 
