@@ -16,6 +16,8 @@ cp -R "$BUNDLE" "$ROOT/Applications/"
 # 다른 위치에 있는 TouchDog.app 으로 설치가 옮겨지지 않도록 relocatable 끔
 pkgbuild --analyze --root "$ROOT" build/component.plist
 plutil -replace 0.BundleIsRelocatable -bool NO build/component.plist
+# 설치된 쪽 버전 번호가 더 높아도 덮어쓰기 (버전 번호를 다시 매긴 경우 대비)
+plutil -replace 0.BundleIsVersionChecked -bool NO build/component.plist
 
 chmod +x Scripts/pkg/preinstall Scripts/pkg/postinstall
 pkgbuild \
