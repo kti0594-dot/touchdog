@@ -63,12 +63,9 @@ pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDog.app`
 저장소 구성: `touchdog`(비공개, 소스·CI) → `touchdog-updates`(공개, Releases만).
 
 1. `Resources/Info.plist`의 `CFBundleShortVersionString`(과 `CFBundleVersion`)을 올리고, README 변경 이력에 `### <버전>` 항목을 씁니다.
-2. 커밋·push 후 태그를 push 합니다.
-   ```bash
-   git tag v1.0.2 && git push origin v1.0.2
-   ```
-3. GitHub Actions가 빌드 → 실행 확인 → pkg → `latest.json` 생성 → `touchdog-updates`에 Release `v1.0.2`을 만듭니다.
-   태그와 Info.plist 버전이 다르거나 변경 이력이 없으면 실패합니다.
+2. 커밋해서 `main`에 push 합니다.
+3. GitHub Actions가 빌드 → 실행 확인 → pkg → `latest.json` 생성 → `touchdog-updates`에 Release `v<버전>`을 만듭니다.
+   이미 배포된 버전이면 건너뛰고, 변경 이력이 없으면 실패합니다.
 
 필요한 저장소 시크릿 (`touchdog` › Settings › Secrets and variables › Actions):
 
@@ -147,7 +144,7 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
   - 실행 시와 하루 한 번 공개 배포 저장소(`touchdog-updates`)의 `latest.json` 확인, 메뉴바 "업데이트 확인…"
   - 알림에서 설치 / 나중에 / 이 버전 건너뛰기, 설정 창에 자동 확인 켜기·끄기·상태·지금 확인
   - pkg 다운로드 → SHA-256 검증 → 관리자 암호로 설치 → 자동 재실행
-- 배포: `v*` 태그를 push 하면 CI가 `touchdog-updates`에 Release(pkg + latest.json)를 올림
+- 배포: 버전을 올려 `main`에 push 하면 CI가 `touchdog-updates`에 Release(pkg + latest.json)를 올림
 - 고정 자체 서명 인증서로 서명할 수 있게 함 → 업데이트 후에도 손쉬운 사용 권한 유지
   (pkg는 ad-hoc 서명일 때만 매번, 인증서 서명이면 처음 한 번만 권한을 초기화)
 

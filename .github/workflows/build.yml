@@ -1,11 +1,11 @@
 name: Build pkg
 
-# main 에 push: 빌드·실행 확인·pkg 생성 (Artifacts)
-# v* 태그 push: 위 + 공개 배포 저장소(touchdog-updates) Release 에 pkg 와 latest.json 업로드 → 앱 자동 업데이트
+# push: 빌드·실행 확인·pkg 생성 (Artifacts)
+# main 에 push 했고 Info.plist 버전의 Release 가 아직 없으면:
+#   공개 배포 저장소(touchdog-updates) Release v<버전> 에 pkg 와 latest.json 업로드 → 앱 자동 업데이트
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
   workflow_dispatch:
 
 env:
@@ -64,16 +64,20 @@ jobs:
           if-no-files-found: error
 
       - name: Publish release to updates repository
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
         run: |
           test -n "$GH_TOKEN" || { echo "UPDATES_TOKEN 시크릿이 없습니다"; exit 1; }
           VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
-          TAG="${GITHUB_REF_NAME}"
-          [ "$TAG" = "v$VERSION" ] || { echo "태그($TAG)와 Info.plist 버전(v$VERSION)이 다릅니다"; exit 1; }
+          TAG="v$VERSION"
+          if gh release view "$TAG" --repo "$UPDATES_REPO" >/dev/null 2>&1; then
+            echo "$TAG 은 이미 배포됨 → 건너뜀 (배포하려면 Info.plist 버전을 올리세요)"
+            exit 0
+          fi
           ./Scripts/make_manifest.sh "$UPDATES_REPO"
           gh release create "$TAG" "build/TouchDog-$VERSION.pkg" build/latest.json \
             --repo "$UPDATES_REPO" \
             --title "TouchDog $VERSION" \
             --notes-file build/notes.md
+          echo "배포 완료: https://github.com/$UPDATES_REPO/releases/tag/$TAG"
