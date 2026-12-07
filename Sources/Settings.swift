@@ -28,6 +28,10 @@ final class Settings: ObservableObject {
     @Published var hideControlStrip: Bool = false { didSet { store(hideControlStrip, "hideControlStrip") } }
     @Published var autoCheckUpdates: Bool = false { didSet { store(autoCheckUpdates, "autoCheckUpdates") } }
     @Published var showMenuBarIcon: Bool = false { didSet { store(showMenuBarIcon, "showMenuBarIcon") } }
+    @Published var fnShowsFunctionKeys: Bool = false { didSet { store(fnShowsFunctionKeys, "fnShowsFunctionKeys") } }
+    // 앱 영역 모양
+    @Published var appIconSize: Double = 22 { didSet { store(appIconSize, "appIconSize") } }
+    @Published var appTileWidth: Double = 40 { didSet { store(appTileWidth, "appTileWidth") } }
     // 고정 앱 (.app 경로)
     @Published var pinnedApps: [String] = [] { didSet { store(pinnedApps, "pinnedApps") } }
 
@@ -50,6 +54,9 @@ final class Settings: ObservableObject {
             "hideControlStrip": true,
             "autoCheckUpdates": true,
             "showMenuBarIcon": true,
+            "fnShowsFunctionKeys": true,
+            "appIconSize": 22.0,
+            "appTileWidth": 40.0,
             "pinnedApps": [String](),
         ])
         showEsc = defaults.bool(forKey: "showEsc")
@@ -68,6 +75,9 @@ final class Settings: ObservableObject {
         hideControlStrip = defaults.bool(forKey: "hideControlStrip")
         autoCheckUpdates = defaults.bool(forKey: "autoCheckUpdates")
         showMenuBarIcon = defaults.bool(forKey: "showMenuBarIcon")
+        fnShowsFunctionKeys = defaults.bool(forKey: "fnShowsFunctionKeys")
+        appIconSize = defaults.double(forKey: "appIconSize")
+        appTileWidth = defaults.double(forKey: "appTileWidth")
         pinnedApps = defaults.stringArray(forKey: "pinnedApps") ?? []
     }
 

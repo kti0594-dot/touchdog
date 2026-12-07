@@ -156,9 +156,27 @@ struct ItemsTab: View {
                 Toggle("Dock 고정 앱", isOn: $settings.showDock)
                 Toggle("실행 중인 앱 (Dock에 고정 안 된 앱)", isOn: $settings.showRunningApps)
             }
+            Section("앱 아이콘") {
+                HStack {
+                    Text("아이콘 크기")
+                    Slider(value: $settings.appIconSize, in: 16...28, step: 1)
+                    Text("\(Int(settings.appIconSize))").monospacedDigit().frame(width: 28, alignment: .trailing)
+                }
+                HStack {
+                    Text("칸 너비 (간격)")
+                    Slider(value: $settings.appTileWidth, in: 30...56, step: 2)
+                    Text("\(Int(settings.appTileWidth))").monospacedDigit().frame(width: 28, alignment: .trailing)
+                }
+                Text("아이콘을 길게 누르면 숨기기 · 종료 · 강제 종료 · Finder에서 보기 버튼이 나타납니다.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            Section("fn 키") {
+                Toggle("fn 키를 누르고 있는 동안 F1–F12 표시", isOn: $settings.fnShowsFunctionKeys)
+            }
             Section("오른쪽") {
-                Toggle("밝기 − / +", isOn: $settings.showBrightness)
-                Toggle("음소거 · 볼륨 − / +", isOn: $settings.showVolume)
+                Toggle("밝기 − / + (길게 누르면 연속 조절)", isOn: $settings.showBrightness)
+                Toggle("음소거 · 볼륨 − / + (길게 누르면 연속 조절)", isOn: $settings.showVolume)
                 Toggle("이전 · 재생/정지 · 다음", isOn: $settings.showMedia)
                 Toggle("스크린샷", isOn: $settings.showScreenshot)
                 Toggle("Mission Control", isOn: $settings.showMissionControl)

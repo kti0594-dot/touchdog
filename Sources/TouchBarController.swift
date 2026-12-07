@@ -9,6 +9,7 @@ extension NSTouchBarItem.Identifier {
     static let tdUtilities = NSTouchBarItem.Identifier("com.touchdog.TouchDog.utilities")
     static let tdClock = NSTouchBarItem.Identifier("com.touchdog.TouchDog.clock")
     static let tdTray = NSTouchBarItem.Identifier("com.touchdog.TouchDog.tray")
+    static let tdFKeys = NSTouchBarItem.Identifier("com.touchdog.TouchDog.fkeys")
 }
 
 /// 시스템 전체 터치바(system modal)와 Control Strip 아이콘을 관리한다.
@@ -22,6 +23,9 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private var clockTimer: Timer?
     private var signature = ""
     private(set) var wantsVisible = false
+    private var fnBar: NSTouchBar?
+    private var showingFunctionKeys = false
+    private var flagsMonitors: [Any] = []
 
     private let clockFormatter = DateFormatter()
 
@@ -50,9 +54,64 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         clockTimer = Timer.scheduledTimer(timeInterval: 1, target: self, selector: #selector(tickClock),
                                           userInfo: nil, repeats: true)
         signature = settings.layoutSignature
+
+        // fn 키 감시 (다른 앱이 앞에 있을 때는 global, TouchDog 창이 앞일 때는 local)
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: { [weak self] event in
+            let down = event.modifierFlags.contains(.function)
+            MainActor.assumeIsolated { self?.functionKeyChanged(down) }
+        }) {
+            flagsMonitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { [weak self] event in
+            let down = event.modifierFlags.contains(.function)
+            MainActor.assumeIsolated { self?.functionKeyChanged(down) }
+            return event
+        }) {
+            flagsMonitors.append(local)
+        }
+    }
+
+    // MARK: fn → F1–F12
+
+    private func functionKeyChanged(_ down: Bool) {
+        if down {
+            guard settings.fnShowsFunctionKeys, wantsVisible, !showingFunctionKeys else { return }
+            showingFunctionKeys = true
+            if fnBar == nil { fnBar = makeFunctionKeysBar() }
+            if let fnBar {
+                SystemTouchBar.present(fnBar, trayIdentifier: .tdTray, hideControlStrip: settings.hideControlStrip)
+            }
+        } else if showingFunctionKeys {
+            showingFunctionKeys = false
+            if let fnBar { SystemTouchBar.dismiss(fnBar) }
+            if wantsVisible, let bar {
+                SystemTouchBar.present(bar, trayIdentifier: .tdTray, hideControlStrip: settings.hideControlStrip)
+            }
+        }
+    }
+
+    private func makeFunctionKeysBar() -> NSTouchBar {
+        let touchBar = NSTouchBar()
+        touchBar.delegate = self
+        var ids: [NSTouchBarItem.Identifier] = []
+        if settings.showEsc { ids += [.tdEsc, .fixedSpaceSmall] }
+        ids += [.flexibleSpace, .tdFKeys, .flexibleSpace]
+        touchBar.defaultItemIdentifiers = ids
+        return touchBar
+    }
+
+    private static let functionKeyCodes: [CGKeyCode] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
+
+    @objc private func functionKeyTapped(_ sender: NSButton) {
+        let index = sender.tag - 1
+        guard Self.functionKeyCodes.indices.contains(index) else { return }
+        SystemKeys.postKey(Self.functionKeyCodes[index], flags: .maskSecondaryFn)
     }
 
     func teardown() {
+        flagsMonitors.forEach { NSEvent.removeMonitor($0) }
+        flagsMonitors.removeAll()
+        if let fnBar { SystemTouchBar.dismiss(fnBar) }
         if let bar { SystemTouchBar.dismiss(bar) }
         strip?.invalidate()
         if let trayItem {
@@ -75,6 +134,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     }
 
     func hide() {
+        if showingFunctionKeys, let fnBar { SystemTouchBar.dismiss(fnBar) }
+        showingFunctionKeys = false
         if let bar { SystemTouchBar.minimize(bar) }
         SystemTouchBar.setControlStripPresence(.tdTray, true)
         wantsVisible = false
@@ -90,6 +151,9 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         strip?.invalidate()
         strip = nil
         bar = nil
+        if let fnBar { SystemTouchBar.dismiss(fnBar) }
+        fnBar = nil
+        showingFunctionKeys = false
         if wasShown {
             present()
         } else {
@@ -161,22 +225,22 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             let controller = AppStripController()
             strip = controller
             let item = NSCustomTouchBarItem(identifier: identifier)
-            item.view = controller.scrubber
+            item.view = controller.view
             item.visibilityPriority = .high
             item.customizationLabel = "앱"
             return item
 
         case .tdBrightness:
             return group(identifier, "밝기", [
-                button("sun.min", "밝기 낮추기", #selector(brightnessDown)),
-                button("sun.max", "밝기 높이기", #selector(brightnessUp)),
+                button("sun.min", "밝기 낮추기", #selector(brightnessDown), repeats: true),
+                button("sun.max", "밝기 높이기", #selector(brightnessUp), repeats: true),
             ])
 
         case .tdVolume:
             return group(identifier, "볼륨", [
                 button("speaker.slash.fill", "음소거", #selector(volumeMute)),
-                button("speaker.wave.1.fill", "볼륨 낮추기", #selector(volumeDown)),
-                button("speaker.wave.3.fill", "볼륨 높이기", #selector(volumeUp)),
+                button("speaker.wave.1.fill", "볼륨 낮추기", #selector(volumeDown), repeats: true),
+                button("speaker.wave.3.fill", "볼륨 높이기", #selector(volumeUp), repeats: true),
             ])
 
         case .tdMedia:
@@ -192,6 +256,17 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             if settings.showMissionControl { buttons.append(button("rectangle.3.group", "Mission Control", #selector(missionControl))) }
             if settings.showLock { buttons.append(button("lock.fill", "화면 잠금", #selector(lockScreen))) }
             return group(identifier, "도구", buttons)
+
+        case .tdFKeys:
+            var buttons: [NSButton] = []
+            for number in 1...12 {
+                let key = NSButton(title: "F\(number)", target: self, action: #selector(functionKeyTapped(_:)))
+                key.tag = number
+                key.translatesAutoresizingMaskIntoConstraints = false
+                key.widthAnchor.constraint(equalToConstant: 64).isActive = true
+                buttons.append(key)
+            }
+            return group(identifier, "F1–F12", buttons)
 
         case .tdClock:
             let item = NSCustomTouchBarItem(identifier: identifier)
@@ -210,13 +285,18 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         }
     }
 
-    private func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
-        let result: NSButton
+    private func button(_ symbol: String, _ label: String, _ action: Selector, repeats: Bool = false) -> NSButton {
+        let result = RepeatButton()
         if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: label) {
-            result = NSButton(image: image, target: self, action: action)
+            result.image = image
+            result.imagePosition = .imageOnly
         } else {
-            result = NSButton(title: label, target: self, action: action)
+            result.title = label
         }
+        result.bezelStyle = .rounded
+        result.target = self
+        result.action = action
+        if repeats { result.enableRepeat() }
         result.translatesAutoresizingMaskIntoConstraints = false
         result.widthAnchor.constraint(equalToConstant: 40).isActive = true
         return result
