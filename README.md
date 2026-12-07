@@ -50,8 +50,8 @@ pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDog.app`
 
 ```json
 {
-  "version": "1.2.0",
-  "pkg_url": "https://github.com/kti0594-dot/touchdog-updates/releases/download/v1.2.0/TouchDog-1.2.0.pkg",
+  "version": "1.0.2",
+  "pkg_url": "https://github.com/kti0594-dot/touchdog-updates/releases/download/v1.0.2/TouchDog-1.0.2.pkg",
   "sha256": "…",
   "minimum_system_version": "13.0",
   "notes": "README의 해당 버전 변경 이력"
@@ -65,9 +65,9 @@ pkg는 Intel·Apple Silicon 겸용(universal)이며 `/Applications/TouchDog.app`
 1. `Resources/Info.plist`의 `CFBundleShortVersionString`(과 `CFBundleVersion`)을 올리고, README 변경 이력에 `### <버전>` 항목을 씁니다.
 2. 커밋·push 후 태그를 push 합니다.
    ```bash
-   git tag v1.2.0 && git push origin v1.2.0
+   git tag v1.0.2 && git push origin v1.0.2
    ```
-3. GitHub Actions가 빌드 → 실행 확인 → pkg → `latest.json` 생성 → `touchdog-updates`에 Release `v1.2.0`을 만듭니다.
+3. GitHub Actions가 빌드 → 실행 확인 → pkg → `latest.json` 생성 → `touchdog-updates`에 Release `v1.0.2`을 만듭니다.
    태그와 Info.plist 버전이 다르거나 변경 이력이 없으면 실패합니다.
 
 필요한 저장소 시크릿 (`touchdog` › Settings › Secrets and variables › Actions):
@@ -141,7 +141,7 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 
 ## 변경 이력
 
-### 1.2.0 — 2026-12-07
+### 1.0.2 — 2026-12-07
 
 - **자동 업데이트**
   - 실행 시와 하루 한 번 공개 배포 저장소(`touchdog-updates`)의 `latest.json` 확인, 메뉴바 "업데이트 확인…"
@@ -151,7 +151,7 @@ Esc · 밝기 · 볼륨 · 미디어 버튼은 키 이벤트를 보내므로 **�
 - 고정 자체 서명 인증서로 서명할 수 있게 함 → 업데이트 후에도 손쉬운 사용 권한 유지
   (pkg는 ad-hoc 서명일 때만 매번, 인증서 서명이면 처음 한 번만 권한을 초기화)
 
-### 1.1.0 — 2026-12-07
+### 1.0.1 — 2026-12-07
 
 - 앱 이름을 **TouchDock → TouchDog**으로 변경
   - 번들 ID `com.touchdock.TouchDock` → `com.touchdog.TouchDog`, 앱 경로 `/Applications/TouchDog.app`
