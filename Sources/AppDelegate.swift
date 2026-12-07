@@ -88,6 +88,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         item.menu = menu
         statusItem = item
+        item.isVisible = Settings.shared.showMenuBarIcon
+        NotificationCenter.default.addObserver(self, selector: #selector(settingsChanged),
+                                               name: Settings.didChange, object: nil)
+    }
+
+    @objc private func settingsChanged() {
+        statusItem?.isVisible = Settings.shared.showMenuBarIcon
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

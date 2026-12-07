@@ -60,6 +60,15 @@ struct GeneralTab: View {
                 }
             }
 
+            Section("메뉴바") {
+                Toggle("메뉴바에 아이콘 표시", isOn: $settings.showMenuBarIcon)
+                if !settings.showMenuBarIcon {
+                    Text("아이콘이 없을 때는 Launchpad·Spotlight·응용 프로그램 폴더에서 TouchDog을 한 번 더 실행하면 이 설정 창이 열립니다.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+
             Section("터치바") {
                 Toggle("Control Strip 숨기기 (전체 너비 사용)", isOn: $settings.hideControlStrip)
                 Text("✕ 로 닫은 뒤에는 Control Strip의 TouchDog 아이콘을 눌러 다시 열 수 있습니다.")

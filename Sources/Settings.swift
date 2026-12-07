@@ -27,6 +27,7 @@ final class Settings: ObservableObject {
     @Published var autoPresent: Bool = false { didSet { store(autoPresent, "autoPresent") } }
     @Published var hideControlStrip: Bool = false { didSet { store(hideControlStrip, "hideControlStrip") } }
     @Published var autoCheckUpdates: Bool = false { didSet { store(autoCheckUpdates, "autoCheckUpdates") } }
+    @Published var showMenuBarIcon: Bool = false { didSet { store(showMenuBarIcon, "showMenuBarIcon") } }
     // 고정 앱 (.app 경로)
     @Published var pinnedApps: [String] = [] { didSet { store(pinnedApps, "pinnedApps") } }
 
@@ -48,6 +49,7 @@ final class Settings: ObservableObject {
             "autoPresent": true,
             "hideControlStrip": true,
             "autoCheckUpdates": true,
+            "showMenuBarIcon": true,
             "pinnedApps": [String](),
         ])
         showEsc = defaults.bool(forKey: "showEsc")
@@ -65,6 +67,7 @@ final class Settings: ObservableObject {
         autoPresent = defaults.bool(forKey: "autoPresent")
         hideControlStrip = defaults.bool(forKey: "hideControlStrip")
         autoCheckUpdates = defaults.bool(forKey: "autoCheckUpdates")
+        showMenuBarIcon = defaults.bool(forKey: "showMenuBarIcon")
         pinnedApps = defaults.stringArray(forKey: "pinnedApps") ?? []
     }
 
