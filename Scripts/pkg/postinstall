@@ -1,0 +1,13 @@
+#!/bin/bash
+# 설치 후: 손쉬운 사용 권한 초기화(서명이 바뀌면 기존 허용이 무효가 되므로) 후 로그인 사용자로 실행
+APP="/Applications/TouchDock.app"
+BUNDLE_ID="com.touchdock.TouchDock"
+
+tccutil reset Accessibility "$BUNDLE_ID" >/dev/null 2>&1 || true
+
+USER_NAME="$(stat -f%Su /dev/console 2>/dev/null || true)"
+if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ] && [ -d "$APP" ]; then
+    USER_ID="$(id -u "$USER_NAME")"
+    launchctl asuser "$USER_ID" sudo -u "$USER_NAME" /usr/bin/open "$APP" || true
+fi
+exit 0

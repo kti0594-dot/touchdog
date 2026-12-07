@@ -1,0 +1,36 @@
+name: Build pkg
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun swiftc --version
+
+      - name: "Build (universal - Intel + Apple Silicon)"
+        run: ARCHS="x86_64 arm64" ./build.sh
+
+      - name: Smoke test (실행 후 3초간 죽지 않는지)
+        run: |
+          ./build/TouchDock.app/Contents/MacOS/TouchDock &
+          PID=$!
+          sleep 3
+          if kill -0 $PID 2>/dev/null; then echo "실행 유지 OK"; kill $PID; else wait $PID; echo "실행 직후 종료됨 (exit $?)"; exit 1; fi
+
+      - name: Package
+        run: ./Scripts/make_pkg.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TouchDock-pkg
+          path: build/*.pkg
+          if-no-files-found: error

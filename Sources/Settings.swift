@@ -1,0 +1,90 @@
+import Foundation
+import Combine
+
+@MainActor
+final class Settings: ObservableObject {
+    static let shared = Settings()
+    static let didChange = Notification.Name("TouchDock.SettingsDidChange")
+
+    private let defaults = UserDefaults.standard
+
+    // 왼쪽
+    @Published var showEsc: Bool = false { didSet { store(showEsc, "showEsc") } }
+    // 가운데
+    @Published var showPinnedApps: Bool = false { didSet { store(showPinnedApps, "showPinnedApps") } }
+    @Published var showDock: Bool = false { didSet { store(showDock, "showDock") } }
+    @Published var showRunningApps: Bool = false { didSet { store(showRunningApps, "showRunningApps") } }
+    // 오른쪽
+    @Published var showBrightness: Bool = false { didSet { store(showBrightness, "showBrightness") } }
+    @Published var showVolume: Bool = false { didSet { store(showVolume, "showVolume") } }
+    @Published var showMedia: Bool = false { didSet { store(showMedia, "showMedia") } }
+    @Published var showScreenshot: Bool = false { didSet { store(showScreenshot, "showScreenshot") } }
+    @Published var showMissionControl: Bool = false { didSet { store(showMissionControl, "showMissionControl") } }
+    @Published var showLock: Bool = false { didSet { store(showLock, "showLock") } }
+    @Published var showClock: Bool = false { didSet { store(showClock, "showClock") } }
+    @Published var clock24Hour: Bool = false { didSet { store(clock24Hour, "clock24Hour") } }
+    // 일반
+    @Published var autoPresent: Bool = false { didSet { store(autoPresent, "autoPresent") } }
+    @Published var hideControlStrip: Bool = false { didSet { store(hideControlStrip, "hideControlStrip") } }
+    // 고정 앱 (.app 경로)
+    @Published var pinnedApps: [String] = [] { didSet { store(pinnedApps, "pinnedApps") } }
+
+    private init() {
+        defaults.register(defaults: [
+            "showEsc": true,
+            "showPinnedApps": true,
+            "showDock": true,
+            "showRunningApps": true,
+            "showBrightness": true,
+            "showVolume": true,
+            "showMedia": true,
+            "showScreenshot": false,
+            "showMissionControl": false,
+            "showLock": false,
+            "showClock": true,
+            "clock24Hour": true,
+            "autoPresent": true,
+            "hideControlStrip": true,
+            "pinnedApps": [String](),
+        ])
+        showEsc = defaults.bool(forKey: "showEsc")
+        showPinnedApps = defaults.bool(forKey: "showPinnedApps")
+        showDock = defaults.bool(forKey: "showDock")
+        showRunningApps = defaults.bool(forKey: "showRunningApps")
+        showBrightness = defaults.bool(forKey: "showBrightness")
+        showVolume = defaults.bool(forKey: "showVolume")
+        showMedia = defaults.bool(forKey: "showMedia")
+        showScreenshot = defaults.bool(forKey: "showScreenshot")
+        showMissionControl = defaults.bool(forKey: "showMissionControl")
+        showLock = defaults.bool(forKey: "showLock")
+        showClock = defaults.bool(forKey: "showClock")
+        clock24Hour = defaults.bool(forKey: "clock24Hour")
+        autoPresent = defaults.bool(forKey: "autoPresent")
+        hideControlStrip = defaults.bool(forKey: "hideControlStrip")
+        pinnedApps = defaults.stringArray(forKey: "pinnedApps") ?? []
+    }
+
+    var showsAppArea: Bool { showPinnedApps || showDock || showRunningApps }
+    var showsUtilities: Bool { showScreenshot || showMissionControl || showLock }
+
+    /// 터치바 항목 구성이 바뀌었는지 판단하는 값. 바뀌면 터치바를 다시 만든다.
+    var layoutSignature: String {
+        [showEsc, showsAppArea, showBrightness, showVolume, showMedia,
+         showScreenshot, showMissionControl, showLock, showClock, hideControlStrip]
+            .map { $0 ? "1" : "0" }
+            .joined()
+    }
+
+    func importFromDock() {
+        var list = pinnedApps
+        for path in AppCatalog.shared.dockPersistentAppPaths() where !list.contains(path) {
+            list.append(path)
+        }
+        pinnedApps = list
+    }
+
+    private func store(_ value: Any, _ key: String) {
+        defaults.set(value, forKey: key)
+        NotificationCenter.default.post(name: Settings.didChange, object: nil)
+    }
+}
